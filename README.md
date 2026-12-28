@@ -13,6 +13,8 @@ Drag the giant CD to spin everything. The lamp has a night (look up) and a party
 
 It is the little sister of the [portfolio](https://portfolio.reemahmed47.com) and the [VR room](https://vr.reemahmed47.com): same shapes, colours, character and database.
 
+Three keys in front of the CD open my portfolio, Behance and LinkedIn. The same three links are on the start screen.
+
 ## On each device
 
 | Device | What happens |
