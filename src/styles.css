@@ -1,0 +1,53 @@
+/* The page around the desk: start screen, keys and hints. The desk itself is in src/desk.js */
+@font-face{font-family:Milany;src:url(https://portfolio.reemahmed47.com/fonts/Milany-Regular.woff2?desk) format('woff2');font-display:swap}
+@font-face{font-family:Poppins;font-weight:500;src:url(/fonts/poppins-500.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Poppins;font-weight:600;src:url(/fonts/poppins-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Poppins;font-weight:700;src:url(/fonts/poppins-700.woff2) format('woff2');font-display:swap}
+:root{--ink:#0b0a0a;--pink:#ff98a2;--pink-side:#a94f5b;--pink-rim:#ffc3c9;--white:#f6efee;--white-side:#a8989a;--dark:#2a2224;--dark-side:#6b3740;--dark-rim:#5b484f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--white);font:500 16px/1.6 Poppins,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#video,#stage,#ui,#paper{position:fixed;inset:0;width:100%;height:100%}
+#video{object-fit:cover;opacity:0}
+#paper{opacity:0;transition:opacity .5s;background:radial-gradient(circle,#ff8f9b 34%,transparent 36%) 0 0/34px 34px,radial-gradient(circle,#ff8f9b 34%,transparent 36%) 17px 17px/34px 34px,#ff98a2;-webkit-mask:linear-gradient(#000,#0006 70%);mask:linear-gradient(#000,#0006 70%)}
+#stage{opacity:0;transition:opacity .7s}
+.ready #stage{opacity:1}
+#ui{touch-action:none;user-select:none;-webkit-user-select:none}
+html[data-mode=screen]{background:#ffd9d3}html[data-mode=screen] body{background:#ffd9d3}
+html[data-mode=screen] #paper{opacity:1}
+html[data-mode=cam] #video{opacity:1}
+html[data-mode=xr],html[data-mode=xr] body{background:transparent}
+/* keyboard-key buttons, the same as everywhere on the portfolio */
+.key{--top:var(--white);--side:var(--white-side);--rim:#fff;--d:7px;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border:0;border-radius:16px;background:var(--top);color:var(--ink);font:600 17px/1.15 Poppins,system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation;margin-bottom:calc(var(--d) + 2px);box-shadow:inset 0 2px 0 var(--rim),0 var(--d) 0 var(--side),0 0 0 2px var(--ink),0 var(--d) 0 2px var(--ink);transition:transform .14s cubic-bezier(.3,1.7,.5,1),box-shadow .14s}
+.key.pink{--top:var(--pink);--side:var(--pink-side);--rim:var(--pink-rim)}
+.key.dark{--top:var(--dark);--side:var(--dark-side);--rim:var(--dark-rim);--d:4px;color:var(--pink);min-height:44px;padding:8px 16px;border-radius:12px;font-size:15px}
+.key:active{--d:2px;transform:translateY(5px)}
+.key:focus-visible{outline:3px solid var(--pink);outline-offset:9px}
+.key:disabled{opacity:.45;cursor:default}
+header{position:absolute;inset:0 0 auto;padding:max(18px,env(safe-area-inset-top)) clamp(18px,3vw,36px) 0;display:flex;align-items:center;gap:14px;pointer-events:none;z-index:2}
+header>*{pointer-events:auto}
+.mark{display:block;width:36px;height:36px;color:var(--pink)}
+.mark svg{width:100%;height:100%}
+html[data-mode=screen] .mark{color:var(--ink)}
+header .key{margin-left:auto}
+html:not([data-mode=gate]) #out,html[data-mode=gate] #exit{display:none}
+#hint{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 20px;opacity:0;width:max-content;max-width:calc(100vw - 36px);padding:12px 20px;border-radius:16px;background:var(--white);color:var(--ink);font-weight:600;text-align:center;line-height:1.35;box-shadow:0 5px 0 var(--white-side),0 0 0 2.5px var(--ink),0 5px 0 2.5px var(--ink);transition:opacity .2s,translate .3s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
+#hint.on{opacity:1;translate:-50% 0}
+#gate{position:absolute;inset:0;display:grid;align-items:center;padding:90px clamp(20px,6vw,96px) 40px;grid-template-columns:minmax(0,620px);overflow:auto}
+html:not([data-mode=gate]) #gate{display:none}
+.eyebrow{color:var(--pink);font-weight:600;font-size:15px}
+h1{font:400 clamp(50px,min(7.6vw,16vh),132px)/.88 Milany,"Bowlby One",sans-serif;margin:12px 0 22px;letter-spacing:.005em;text-transform:uppercase}
+h1 span{display:block}h1 .p{color:var(--pink)}
+.lede{max-width:min(33em,41vw);color:#cfc5c4;font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:14px 16px;margin-top:30px}
+#note{margin-top:12px;color:#a99c9c;font-size:15px;min-height:1.6em}
+.scan{display:none}
+.far .scan{display:flex;align-items:center;gap:18px;margin-top:20px;max-width:26em;color:#cfc5c4;font-size:15px;line-height:1.5}
+.scan img{flex:none;width:112px;height:112px;background:var(--white);border-radius:14px;box-shadow:0 5px 0 var(--white-side)}
+.far #note:empty{display:none}
+@media (max-width:900px){
+  #gate{align-items:end;padding:0 20px max(22px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr)}
+  .in{background:linear-gradient(transparent,#000 22%);margin:0 -20px;padding:50px 20px 0}
+  h1{font-size:clamp(46px,15.5vw,92px);margin:6px 0 12px}.lede{font-size:16px;line-height:1.5;max-width:33em}.acts{margin-top:18px;gap:10px 12px}.acts .key{flex:1 1 auto;padding:12px 18px}
+}
+@media (max-height:560px){.lede{display:none}h1{font-size:13vh}}
