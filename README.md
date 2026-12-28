@@ -1,0 +1,52 @@
+# Reem Ahmed: AR desk
+
+My portfolio desk, small enough for a real table. Tap a CD and my projects jump out of the computer.
+
+**Live:** https://desk.reemahmed47.com
+
+It is the little sister of the [portfolio](https://portfolio.reemahmed47.com) and the [VR room](https://vr.reemahmed47.com): same shapes, colours, character and database.
+
+## On each device
+
+| Device | What happens |
+|---|---|
+| Quest 3S | AR in the Quest browser. Point at a table, pull the trigger or pinch. |
+| Android phone | AR in Chrome. Move the phone over a table, tap to put the desk down. |
+| iPhone | The camera with the desk in front of you (Safari has no WebXR). |
+| Laptop | A 3D view, and a QR code to open it on a phone. |
+
+## Run it
+
+You need Node.js 20.19 or newer.
+
+```bash
+npm install
+cp .env.example .env   # fill in the Supabase address and the public (anon) key
+npm run dev            # http://localhost:5173
+npm run build          # production build in dist/
+```
+
+AR needs https, so test AR itself on the live site.
+
+## What is where
+
+| File | What it does |
+|---|---|
+| `index.html` | The start screen |
+| `public/words.js` | Everything the logo character says. Change any words here. |
+| `src/config.js` | Links, desk size, where the shared files live |
+| `src/app.js` | Headset, Android, iPhone and screen modes; placing, tapping, resizing |
+| `src/desk.js` | The desk: computer, keyboard, CDs, lamp, speaker, project cards and boards |
+| `src/buddy.js` | The logo character |
+| `src/kit.js` | Cartoon shapes with ink outlines, key caps, sounds, music |
+| `src/styles.css` | The page around the desk |
+
+## Content
+
+Categories, projects and the profile come from Supabase, so everything edited in the dashboard shows here too.
+
+The Milany font, the project pictures and the character's body are loaded from the portfolio, so there is only one copy of each. The portfolio's `.htaccess` allows that.
+
+## Put a new version online
+
+Run `npm run build` and upload everything inside `dist/` to the `desk` folder on Hostinger. `words.js` can be changed there directly.
