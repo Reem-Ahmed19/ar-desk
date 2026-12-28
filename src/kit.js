@@ -180,6 +180,9 @@ export const sfx = {
   boing() { this.tone(180, .32, .12, 'sine', 520); this.tone(362, .3, .04, 'sine', 1040) },
   win() { [0, 2, 4, 5, 7].forEach((n, i) => this.tone(note(n + 5), .5, .07, 'triangle', note(n + 5), i * .075)) },
   spin() { this.noise(1.1, 300, .12, 2600); this.tone(70, 1.1, .06, 'sawtooth', 210) },
+  scratch(v) { const n = performance.now(); if (n - (this.sc || 0) < 45) return; this.sc = n; const f = clamp(500 + Math.abs(v) * 420, 500, 3600); this.noise(.07, f, clamp(Math.abs(v) * .05, 0, .2), v > 0 ? f * 1.5 : f * .6) },
+  thud() { this.tone(120, .28, .3, 'sine', 42); this.noise(.1, 380, .22, 160) },
+  lift(up) { this.tone(up ? 90 : 210, .75, .09, 'sine', up ? 300 : 70); this.noise(.7, up ? 260 : 900, .05, up ? 1200 : 200) },
   talk(n) { for (let i = 0; i < Math.min(7, n); i++) this.tone(rand(420, 640), .07, .03, 'sine', rand(420, 720), i * .085) },
 }
 // the speaker: a short loop that plays until you tap it again
@@ -206,3 +209,9 @@ export const music = {
   },
   beat() { if (!this.on || !ctx) return 0; const p = ((ctx.currentTime - this.t0) / (.132 * 8)) % 1; return p < 0 ? 0 : (1 - p) ** 3 },
 }
+
+// a picture painted into its own small canvas, cropped to fill
+export function cover(x, im, l, t, w, h, fy = .5) { const s = Math.max(w / im.width, h / im.height); x.drawImage(im, l + (w - im.width * s) / 2, t + (h - im.height * s) * fy, im.width * s, im.height * s) }
+export function plate(text, w, h = .5, tone = WHITE) { const [c, x] = canvas(Math.round(w * 220), Math.round(h * 220)), W = c.width, H = c.height; x.fillStyle = INK; rr(x, 0, 0, W, H, H * .36); x.fill(); x.fillStyle = tone; rr(x, 8, 8, W - 16, H - 16, H * .3); x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, text.toUpperCase(), H * .5, FONT.display, W - H * .7); x.fillText(text.toUpperCase(), W / 2, H * .54); return label(c, w, h) }
+export function noShade(o) { o.traverse((m) => { m.castShadow = false }) }
+export const backOut = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2
