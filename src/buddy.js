@@ -70,7 +70,7 @@ export class Buddy {
     Object.assign(this, { pos: V(-2.5, 0, -.3), home: V(-2.5, 0, -.3), size: 1.08, sizeTo: 1.08, path: null, ride: null, onStep: null, yaw: 0, sq: 1, sqv: 0, wob: new THREE.Vector2(), wobv: new THREE.Vector2(), look: new THREE.Vector2(), blink: 2, happy: 0, queue: [], jump: null, spin: 0, bk: 0, bt: 0, next: 5, last: V(), t: 0 })
   }
   say(list) {
-    if (!list) return
+    if (!list?.length) return
     let line = list
     if (Array.isArray(list)) {
       let left = list.filter((l) => !this.said.has(l))

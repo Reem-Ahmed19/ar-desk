@@ -7,6 +7,7 @@ export const LINKS = { portfolio: PORTFOLIO + '/', behance: 'https://www.behance
 
 // Supabase: the same database as the portfolio (.env, see .env.example)
 export const DB = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/`
+export const FILES = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/media/` // your uploads, and the settings from the dashboard
 export const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 // How big it is. 0.038 = the CD is about 68 cm wide.

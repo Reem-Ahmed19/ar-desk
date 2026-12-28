@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import './styles.css'
 import { PORTFOLIO, VR, LINKS, DB, KEY, SIZE, shared } from './config.js'
+import { SET, settings, lines } from './settings.js'
 import { Desk } from './desk.js'
 import { INK, WHITE, FONT, V, clamp, canvas, label, rr, audio, sfx, music } from './kit.js'
 
@@ -14,10 +15,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const db = (q) => fetch(DB + q, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json() })
 async function load() {
-  const [cats, projects, profile] = await Promise.all([db('categories?select=*&order=sort.asc'), db('projects?select=*&order=sort.asc'), db('profile?select=*&id=eq.1')].map((p) => p.catch(() => [])))
+  const [all, projects, profile] = await Promise.all([db('categories?select=*&order=sort.asc'), db('projects?select=*&order=sort.asc'), db('profile?select=*&id=eq.1')].map((p) => p.catch(() => [])))
   for (const p of projects) { p.cover_url = shared(p.cover_url); p.gallery = (p.gallery || []).map(shared) }
   if (profile[0]) profile[0].portrait_url = shared(profile[0].portrait_url)
-  const links = { ...LINKS }; for (const s of profile[0]?.socials || []) for (const k of ['behance', 'linkedin']) if (s.label?.toLowerCase().includes(k) && /^https:/.test(s.url)) links[k] = s.url
+  const cats = all.filter((c) => SET.worlds[c.slug]?.show !== false), links = { ...LINKS }; for (const s of profile[0]?.socials || []) for (const k of ['behance', 'linkedin']) if (s.label?.toLowerCase().includes(k) && /^https:/.test(s.url)) links[k] = s.url
   for (const a of document.querySelectorAll('#links a')) a.href = links[a.dataset.to]
   return { cats, projects, links, profile: profile[0] || { name: 'Reem Ahmed', role: 'UI/UX Designer', bio: '', availability: '', socials: [] } }
 }
@@ -96,12 +97,13 @@ async function startXR() {
   }
   s.addEventListener('select', onSelect); s.addEventListener('selectstart', onGrab); s.addEventListener('selectend', (e) => { const r = rays.find((r) => r.in === e.inputSource); if (r) { if (r.hold?.far > .06) quiet = performance.now() + 60; r.hold = null } })
   s.addEventListener('end', () => { A.session = null; anchor = null; music.toggle(false); rays.forEach((r) => { r.g.visible = r.dot.visible = false }); sign.visible = false; setMode('gate') })
-  if (phone) { A.sizeTo = SIZE.phone; setSize(SIZE.phone); desk.board = desk.dock.big = 1.3; desk.reel.big = 1.2 }
+  const real = (phone ? SIZE.phone : SIZE.start) * clamp(SET.cd.size / 68, .5, 3); A.sizeTo = real; setSize(real)
+  if (phone) { desk.board = desk.dock.big = 1.3; desk.reel.big = 1.2 }
   startPlacing()
 }
 function startPlacing() { A.placing = true; anchor = null; noHit = 0; A.ready = false; desk.reset(); desk.show('lid', true); if (phone) hint('Point your phone at a table and move it slowly.') }
 // the CD lands, then it opens and the desk comes up out of the table
-function openTable() { setTimeout(() => { if (!A.placing && desk.on === 'lid') { desk.show('home'); desk.boom(0, .4, 0, 40, 1.1) } }, 620); setTimeout(() => !A.placing && A.mode !== 'gate' && desk.buddy?.say(desk.words.hello), 3300) }
+function openTable() { setTimeout(() => { if (!A.placing && desk.on === 'lid') { desk.show('home'); desk.boom(0, .4, 0, 40, 1.1); if (SET.cd.light !== 'warm') setTimeout(() => !A.placing && A.mode !== 'gate' && desk.light(SET.cd.light), 1700); if (SET.cd.music && !music.on) music.toggle(true) } }, 620); setTimeout(() => !A.placing && A.mode !== 'gate' && desk.buddy?.say(desk.words.hello), 3300) }
 function onSelect(e) {
   if (performance.now() < quiet) return
   if (A.placing) { if (A.ready) place(); return }
@@ -261,8 +263,8 @@ async function main() {
   else { document.documentElement.classList.add('far'); go3d.classList.add('pink') }
   go3d.onclick = startScreen; for (const b of document.querySelectorAll('header a, header button')) b.addEventListener('pointerdown', (e) => e.stopPropagation()) // or the drag control takes the press
   $('#exit').onclick = () => (A.session ? A.session.end() : setMode('gate'))
-  const [data, w] = await Promise.all([load(), words, Promise.race([Promise.all([document.fonts.load('40px Milany', 'REEM'), ...[500, 600, 700].map((n) => document.fonts.load(`${n} 40px Poppins`, 'Reem'))]).catch(() => {}), wait(3000)])])
-  desk = A.desk = new Desk(gl, data, w, go); desk.onTool = tool; spot.add(desk.root); setSize(SIZE.start); await desk.wake()
+  const [data, w] = await Promise.all([settings().then(load), words, Promise.race([Promise.all([document.fonts.load('40px Milany', 'REEM'), ...[500, 600, 700].map((n) => document.fonts.load(`${n} 40px Poppins`, 'Reem'))]).catch(() => {}), wait(3000)])])
+  desk = A.desk = new Desk(gl, data, lines(w), go); desk.onTool = tool; spot.add(desk.root); setSize(SIZE.start); await desk.wake()
   document.fonts.ready.then(() => desk.repaint()); setMode('gate'); gl.setAnimationLoop(tick)
   document.documentElement.classList.add('ready'); goar.disabled = go3d.disabled = false
 }

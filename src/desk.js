@@ -6,6 +6,7 @@ import { Buddy, body, MARK } from './buddy.js'
 import { Stage, R, floor } from './stage.js'
 import { makeWorld } from './worlds.js'
 import { Reel } from './reel.js'
+import { SET } from './settings.js'
 
 const CORNER = V(-5.2, 0, 5.3) // on the CD, front left
 const S = .6, KW = 13 * S, KD = 6 * S // keyboard: key size, width, depth
@@ -27,11 +28,11 @@ export class Desk {
     this.home = new THREE.Group(); this.home.scale.setScalar(.88); this.home.position.set(-.1, .44, 1.95); const lift = new THREE.Group(); lift.add(floor('#ff9aa4'), this.home); this.turn.add(lift)
     this.zone = 'home'; this.#keyboard(); this.#computer(); this.#discs(); this.#lamp(); this.#speaker(); this.zone = null
     this.reel = new Reel(this); this.stage.front.add(this.reel.g); this.reel.onTurn = (i, n) => this.dock?.count?.(i, n)
-    this.places = { home: { g: lift, title: 'Pick a CD', tip: 'Every CD opens another world in your table.', leave: () => { this.buddy.queue.length = 0 }, enter: () => { this.buddy.sizeTo = 1.08; this.buddy.calm = false; this.buddy.goHome(); for (const d of this.discs) d.want = 0 } }, lid: { g: this.#lid(), title: 'Put me down', tip: 'I open a hole in your table.' }, reel: { g: this.reel.g } }
+    this.places = { home: { g: lift, title: SET.cd.title, tip: SET.cd.tip, leave: () => { this.buddy.queue.length = 0 }, enter: () => { this.buddy.sizeTo = 1.08; this.buddy.calm = false; this.buddy.goHome(); for (const d of this.discs) d.want = 0 } }, lid: { g: this.#lid(), title: 'Put me down', tip: 'I open a hole in your table.' }, reel: { g: this.reel.g } }
     for (const k in this.places) this.places[k].g.visible = false
     this.on = null; this.move = null; this.#confetti(); this.#dock()
   }
-  async wake() { this.buddy = new Buddy(this, await body(), this.words); this.hotBox('buddy', 1.35, 1.5, .9, V(), () => { this.buddy.poke() }, { follow: () => this.buddy.pos, up: .75, zone: null, on: () => !this.move && !this.buddy.path && !this.buddy.ride && this.on !== 'reel' }) }
+  async wake() { this.buddy = new Buddy(this, await body(), this.words); this.buddy.root.visible = SET.buddy.show; this.hotBox('buddy', 1.35, 1.5, .9, V(), () => { this.buddy.poke() }, { follow: () => this.buddy.pos, up: .75, zone: null, on: () => SET.buddy.show && !this.move && !this.buddy.path && !this.buddy.ride && this.on !== 'reel' }) }
 
   // something you can press: an invisible box around it
   hotBox(id, w, h, d, pos, press, o = {}) {
@@ -60,7 +61,7 @@ export class Desk {
 
   #lid() { // the CD before it opens
     const g = new THREE.Group(), [c, x] = canvas(1024, 1024); g.add(floor(PINK)); x.fillStyle = INK; x.translate(512, 470); x.scale(3.6, 3.6); x.translate(-113.5, -115); x.fill(new Path2D(MARK)); x.setTransform(1, 0, 0, 1, 0, 0)
-    this.lidPaint = () => { x.clearRect(0, 770, 1024, 254); x.fillStyle = INK; x.textAlign = 'center'; x.font = `92px ${FONT.display}`; x.fillText('REEM 47', 512, 880); if (l) l.tex.needsUpdate = true }
+    this.lidPaint = () => { x.clearRect(0, 770, 1024, 254); x.fillStyle = INK; x.textAlign = 'center'; x.font = `92px ${FONT.display}`; x.fillText(SET.cd.name, 512, 880, 900); if (l) l.tex.needsUpdate = true }
     let l = null; this.lidPaint(); l = label(c, 9.6, 9.6); l.rotation.x = -Math.PI / 2; l.position.y = .02; g.add(l); this.turn.add(g); return g
   }
 
@@ -118,7 +119,7 @@ export class Desk {
     s.box(3.24, 2.56, .14, .05, DARK, at(0, 2.4, z - .2), .2).box(2, .17, .07, .03, DARK, at(.95, .17, z), .03).box(.3, .12, .1, .04, PINK, at(1.5, .87, z - .18), .05)
     for (let i = 0; i < 5; i++) s.box(.09, .4, .05, .02, '#cbbcb8', at(-1.75 + i * .2, .05, z))
     this.home.add(solid(s, .034))
-    const [n, nx] = canvas(512, 80); this.plate = () => { nx.clearRect(0, 0, 512, 80); nx.fillStyle = SIDE; nx.font = `44px ${FONT.display}`; nx.textBaseline = 'middle'; nx.fillText('REEM 47', 6, 42); if (pl) pl.tex.needsUpdate = true }
+    const [n, nx] = canvas(512, 80); this.plate = () => { nx.clearRect(0, 0, 512, 80); nx.fillStyle = SIDE; nx.font = `44px ${FONT.display}`; nx.textBaseline = 'middle'; nx.fillText(SET.cd.name, 6, 42, 500); if (pl) pl.tex.needsUpdate = true }
     let pl = null; this.plate(); pl = label(n, .9, .14); pl.position.set(-1.2, .86, z - .19); this.home.add(pl)
     const [c, x] = canvas(1024, 800); this.scr = x; this.scrTex = tex(c)
     const g = new THREE.PlaneGeometry(2.96, 2.3, 16, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, .09 * (1 - (p.getX(i) / 1.48) ** 2) * (1 - (p.getY(i) / 1.15) ** 2))
@@ -200,7 +201,7 @@ export class Desk {
       for (const b of list) { const k = keycap(b.text, b.w, 1.15, b.tone || 'white', .46, b.text.length < 2 ? 150 : 92); k.position.x = x + b.w / 2; x += b.w + .2; g.add(k); b.key = k; this.hotBox('dock-' + b.id, b.w, .7, 1.3, V(k.position.x, .25, 0), () => { k.v += 9; sfx.key(6, .8); b.run() }, { cap: k, parent: g, zone: null, on: () => this.dock.shown(name) && !this.panel }) }
       this.dock.sets[name] = g; g.scale.setScalar(.001); g.visible = false; return list
     }
-    set('links', [['portfolio', 2.9], ['behance', 2.6], ['linkedin', 2.6]].map(([id, w]) => ({ id, w, text: id.toUpperCase(), tone: 'pink', run: () => this.go('link', this.data.links[id]) })))
+    set('links', [['portfolio', 2.9], ['behance', 2.6], ['linkedin', 2.6]].filter(([id]) => SET.buttons[id]).map(([id, w]) => ({ id, w, text: id.toUpperCase(), tone: 'pink', run: () => this.go('link', this.data.links[id]) })))
     set('home', [{ id: 'move', text: 'MOVE', w: 2.3, tone: 'dark', run: () => this.onTool?.('move') }, { id: 'small', text: '−', w: 1.15, run: () => this.onTool?.('small') }, { id: 'big', text: '+', w: 1.15, run: () => this.onTool?.('big') }], 1)
     set('world', [{ id: 'desk', text: 'BACK TO THE DESK', w: 5, tone: 'dark', run: () => this.back() }], 1)
     set('reel', [{ id: 'prev', text: '‹', w: 1.2, run: () => this.reel.turn(1) }, { id: 'open', text: 'OPEN PROJECT', w: 4.1, tone: 'pink', run: () => this.go('project', this.reel.p) }, { id: 'next', text: '›', w: 1.2, run: () => this.reel.turn(-1) }, { id: 'back', text: 'BACK', w: 2.1, tone: 'dark', run: () => this.back() }])
@@ -243,7 +244,7 @@ export class Desk {
     if (!m.up) { const k = clamp(m.t / .62, 0, 1), g = this.places[m.now]?.g; if (g) { g.position.y = m.y0 - (D + m.y0) * k * k * k; if (k >= 1) { g.visible = false; g.position.y = 0 } } if (k >= 1 || !g) { m.up = true; m.t = 0; m.now = m.to; const n = this.places[m.to].g; n.visible = true; n.position.y = -D; sfx.lift(true) } return D * k }
     const k = clamp(m.t / .95, 0, 1), g = this.places[m.to].g; g.position.y = -D * (1 - (1 + 1.9 * (k - 1) ** 3 + .9 * (k - 1) ** 2)); if (k >= 1) { g.position.y = 0; this.move = null; this.on = m.to; this.#arrive(m.to) } return D * (1 - k)
   }
-  world(cat) { const k = 'w:' + cat.slug; if (!this.places[k]) { const w = makeWorld(this, cat, this.data.cats.indexOf(cat)); w.g.visible = false; this.turn.add(w.g); w.title = `${cat.title}: ${w.title}`; this.places[k] = w } return k }
+  world(cat) { const k = 'w:' + cat.slug; if (!this.places[k]) { const w = makeWorld(this, cat, this.data.cats.indexOf(cat)); w.g.visible = false; this.turn.add(w.g); const own = SET.worlds[cat.slug] || {}; w.title = own.title || `${cat.title}: ${w.title}`; if (own.tip) w.tip = own.tip; this.places[k] = w } return k }
 
   play(cat) {
     if (this.on !== 'home' || this.phase !== 'idle' || this.move) return
