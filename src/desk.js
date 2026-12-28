@@ -194,14 +194,15 @@ export class Desk {
 
   // the keys in front of the CD. They walk around the table with you.
   #dock() {
-    this.dock = { sets: {}, k: 0 }
-    const z = R.cd + .95, set = (name, list) => {
-      const g = new THREE.Group(), total = list.reduce((n, b) => n + b.w + .2, -.2); let x = -total / 2; g.position.set(0, R.table, z); this.stage.front.add(g)
-      for (const b of list) { const k = keycap(b.text, b.w, 1.15, b.tone || 'white', .46, b.text.length < 2 ? 150 : 92); k.position.x = x + b.w / 2; x += b.w + .2; g.add(k); b.key = k; this.hotBox('dock-' + b.id, b.w, .7, 1.3, V(k.position.x, .25, 0), () => { k.v += 9; sfx.key(6, .8); b.run() }, { cap: k, parent: g, zone: null, on: () => this.dock.now === name && !this.panel }) }
+    this.dock = { sets: {}, big: 1, k: 0, shown: (n) => n === this.dock.now || (n === 'links' && (this.dock.now === 'home' || this.dock.now === 'world')) }
+    const z = R.cd + .95, set = (name, list, row = 0) => {
+      const g = new THREE.Group(), total = list.reduce((n, b) => n + b.w + .2, -.2); let x = -total / 2; g.position.set(0, R.table, z); g.row = row; this.stage.front.add(g)
+      for (const b of list) { const k = keycap(b.text, b.w, 1.15, b.tone || 'white', .46, b.text.length < 2 ? 150 : 92); k.position.x = x + b.w / 2; x += b.w + .2; g.add(k); b.key = k; this.hotBox('dock-' + b.id, b.w, .7, 1.3, V(k.position.x, .25, 0), () => { k.v += 9; sfx.key(6, .8); b.run() }, { cap: k, parent: g, zone: null, on: () => this.dock.shown(name) && !this.panel }) }
       this.dock.sets[name] = g; g.scale.setScalar(.001); g.visible = false; return list
     }
-    set('home', [{ id: 'move', text: 'MOVE', w: 2.3, tone: 'dark', run: () => this.onTool?.('move') }, { id: 'small', text: '−', w: 1.15, run: () => this.onTool?.('small') }, { id: 'big', text: '+', w: 1.15, run: () => this.onTool?.('big') }])
-    set('world', [{ id: 'desk', text: 'BACK TO THE DESK', w: 5, tone: 'dark', run: () => this.back() }])
+    set('links', [['portfolio', 2.9], ['behance', 2.6], ['linkedin', 2.6]].map(([id, w]) => ({ id, w, text: id.toUpperCase(), tone: 'pink', run: () => this.go('link', this.data.links[id]) })))
+    set('home', [{ id: 'move', text: 'MOVE', w: 2.3, tone: 'dark', run: () => this.onTool?.('move') }, { id: 'small', text: '−', w: 1.15, run: () => this.onTool?.('small') }, { id: 'big', text: '+', w: 1.15, run: () => this.onTool?.('big') }], 1)
+    set('world', [{ id: 'desk', text: 'BACK TO THE DESK', w: 5, tone: 'dark', run: () => this.back() }], 1)
     set('reel', [{ id: 'prev', text: '‹', w: 1.2, run: () => this.reel.turn(1) }, { id: 'open', text: 'OPEN PROJECT', w: 4.1, tone: 'pink', run: () => this.go('project', this.reel.p) }, { id: 'next', text: '›', w: 1.2, run: () => this.reel.turn(-1) }, { id: 'back', text: 'BACK', w: 2.1, tone: 'dark', run: () => this.back() }])
   }
 
@@ -282,7 +283,7 @@ export class Desk {
   closePanel(now) { const p = this.panel; if (!p) return; this.panel = null; p.want = 0; this.gone = [...(this.gone || []), p]; if (!now) { sfx.tone(420, .2, .06, 'sine', 240); this.on === 'home' && this.buddy?.goHome() } }
 
   about() {
-    const p = this.data.profile, link = (n) => (p.socials || []).find((s) => s.label.toLowerCase().includes(n))?.url, be = link('behance'), li = link('linkedin')
+    const p = this.data.profile, { behance: be, linkedin: li } = this.data.links
     const b = this.#board([...(be ? [{ id: 'behance', text: 'BEHANCE', w: 2.5, tone: 'pink', run: () => this.go('link', be) }] : []), ...(li ? [{ id: 'linkedin', text: 'LINKEDIN', w: 2.5, tone: 'pink', run: () => this.go('link', li) }] : []), { id: 'site', text: 'PORTFOLIO', w: 2.7, run: () => this.go('home') }, { id: 'back', text: 'BACK', w: 1.9, tone: 'dark', run: () => this.closePanel() }]), x = b.x
     const draw = (im) => {
       paper(x); x.save(); rr(x, 50, 50, 560, 700, 60); x.clip(); x.fillStyle = PINK; x.fillRect(0, 0, 700, 800); im && cover(x, im, 50, 50, 560, 700, .25); x.restore(); x.lineWidth = 11; x.strokeStyle = INK; rr(x, 50, 50, 560, 700, 60); x.stroke()
@@ -306,7 +307,7 @@ export class Desk {
     this.turn.updateMatrix(); const te = this.teye = eye.clone().applyMatrix4(this.turn.matrix.clone().invert()), deep = this.#lift(dt)
     this.stage.update(dt, t, eye, { mood: this.mood, beat, lift: deep, music: this.musicOn }); for (const k in this.places) { const P = this.places[k]; if (P.g.visible && P.update) P.update(dt, t, te) } if (this.reel.g.visible) this.reel.update(dt, t); this.eyeF = eye.clone().applyAxisAngle(V(0, 1, 0), -this.stage.front.rotation.y)
     this.dock.now = this.panel || this.move || !this.on ? null : this.on === 'home' ? 'home' : this.on === 'reel' ? 'reel' : this.on === 'lid' || this.gate ? null : 'world'; if (this.gate) this.dock.now = null
-    for (const n in this.dock.sets) { const g = this.dock.sets[n], q = g.k = clamp((g.k || 0) + (this.dock.now === n ? dt / .35 : -dt / .15), 0, 1); g.visible = q > 0; g.scale.setScalar(Math.max(.001, 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2)) }
+    for (const n in this.dock.sets) { const g = this.dock.sets[n], q = g.k = clamp((g.k || 0) + (this.dock.shown(n) ? dt / .35 : -dt / .15), 0, 1); g.visible = q > 0; const B = this.dock.big; g.position.z = R.cd + .3 + B * (.65 + g.row * 1.56); g.scale.setScalar(Math.max(.001, B * (1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2))) }
     this.kick = (this.kick || 0) * Math.exp(-1.6 * dt); this.shade.rotation.z = .36 + this.kick * Math.sin(t * 9) * .12
     // keys
     for (let i = this.rip.length - 1; i >= 0; i--) if ((this.rip[i].t += dt) > 2.6) this.rip.splice(i, 1)

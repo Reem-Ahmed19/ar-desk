@@ -2,6 +2,9 @@
 export const PORTFOLIO = 'https://portfolio.reemahmed47.com'
 export const VR = 'https://vr.reemahmed47.com/'
 
+// The three link buttons. Behance and LinkedIn come from the profile in the dashboard; these are used only if it can't be reached.
+export const LINKS = { portfolio: PORTFOLIO + '/', behance: 'https://www.behance.net/reemahmedsalman48', linkedin: 'https://www.linkedin.com/in/reemahmed48' }
+
 // Supabase: the same database as the portfolio (.env, see .env.example)
 export const DB = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/`
 export const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY

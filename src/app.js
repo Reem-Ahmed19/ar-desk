@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import './styles.css'
-import { PORTFOLIO, VR, DB, KEY, SIZE, shared } from './config.js'
+import { PORTFOLIO, VR, LINKS, DB, KEY, SIZE, shared } from './config.js'
 import { Desk } from './desk.js'
 import { INK, WHITE, FONT, V, clamp, canvas, label, rr, audio, sfx, music } from './kit.js'
 
@@ -17,7 +17,9 @@ async function load() {
   const [cats, projects, profile] = await Promise.all([db('categories?select=*&order=sort.asc'), db('projects?select=*&order=sort.asc'), db('profile?select=*&id=eq.1')].map((p) => p.catch(() => [])))
   for (const p of projects) { p.cover_url = shared(p.cover_url); p.gallery = (p.gallery || []).map(shared) }
   if (profile[0]) profile[0].portrait_url = shared(profile[0].portrait_url)
-  return { cats, projects, profile: profile[0] || { name: 'Reem Ahmed', role: 'UI/UX Designer', bio: '', availability: '', socials: [] } }
+  const links = { ...LINKS }; for (const s of profile[0]?.socials || []) for (const k of ['behance', 'linkedin']) if (s.label?.toLowerCase().includes(k) && /^https:/.test(s.url)) links[k] = s.url
+  for (const a of document.querySelectorAll('#links a')) a.href = links[a.dataset.to]
+  return { cats, projects, links, profile: profile[0] || { name: 'Reem Ahmed', role: 'UI/UX Designer', bio: '', availability: '', socials: [] } }
 }
 
 // ── stage ────────────────────────────────────────────────
@@ -38,7 +40,7 @@ function resize() {
   cam.updateProjectionMatrix(); if (A.mode === 'gate' || A.mode === 'screen') frameDesk()
 }
 function frameDesk() {
-  const wide = innerWidth > 900, half = A.mode === 'gate' ? (wide ? .62 : .37) : wide ? .42 : .37, tan = Math.tan(cam.fov * Math.PI / 360), d = Math.max(half / (tan * cam.aspect), (A.mode === 'gate' ? .46 : .34) / tan)
+  const wide = innerWidth > 900, half = A.mode === 'gate' ? (wide ? .62 : .37) : wide ? .42 : .37, tan = Math.tan(cam.fov * Math.PI / 360), d = Math.max(half / (tan * cam.aspect), (A.mode === 'gate' ? .46 : .37) / tan)
   const dir = V(0, .5, 1).normalize(); orbit.target.set(0, A.mode === 'gate' ? .04 : .02, 0); cam.position.copy(orbit.target).addScaledVector(dir, d); cam.lookAt(orbit.target); orbit.minDistance = d * .3; orbit.maxDistance = d * 1.7
 }
 addEventListener('resize', resize)
@@ -94,7 +96,7 @@ async function startXR() {
   }
   s.addEventListener('select', onSelect); s.addEventListener('selectstart', onGrab); s.addEventListener('selectend', (e) => { const r = rays.find((r) => r.in === e.inputSource); if (r) { if (r.hold?.far > .06) quiet = performance.now() + 60; r.hold = null } })
   s.addEventListener('end', () => { A.session = null; anchor = null; music.toggle(false); rays.forEach((r) => { r.g.visible = r.dot.visible = false }); sign.visible = false; setMode('gate') })
-  if (phone) { A.sizeTo = SIZE.phone; setSize(SIZE.phone); desk.board = 1.3; desk.reel.big = 1.2 }
+  if (phone) { A.sizeTo = SIZE.phone; setSize(SIZE.phone); desk.board = desk.dock.big = 1.3; desk.reel.big = 1.2 }
   startPlacing()
 }
 function startPlacing() { A.placing = true; anchor = null; noHit = 0; A.ready = false; desk.reset(); desk.show('lid', true); if (phone) hint('Point your phone at a table and move it slowly.') }
@@ -191,7 +193,7 @@ function setMode(m) {
   if (A.mode === 'cam' && m !== 'cam') { removeEventListener('deviceorientation', onTurn); stream?.getTracks().forEach((t) => t.stop()); $('#video').srcObject = null }
   A.mode = m; document.documentElement.dataset.mode = m; orbit.enabled = m === 'screen'; A.placing = false; hint('')
   if (m === 'gate' || m === 'screen') { spot.position.set(0, 0, 0); A.yaw = A.yawTo = 0; A.sizeTo = SIZE.start; setSize(SIZE.start); cam.quaternion.identity() }
-  if (desk) { desk.board = desk.reel.big = 1; desk.gate = m === 'gate'; if (m === 'gate') { music.toggle(false); desk.reset(); desk.show('home', true); A.show = 0; A.showAt = 5 } }
+  if (desk) { desk.board = desk.reel.big = 1; desk.dock.big = m !== 'xr' && innerWidth < innerHeight ? 1.4 : 1; desk.gate = m === 'gate'; if (m === 'gate') { music.toggle(false); desk.reset(); desk.show('home', true); A.show = 0; A.showAt = 5 } }
   desk && (desk.under.visible = m !== 'gate'); resize(); setTimeout(resize, 60)
 }
 function startScreen() { audio(); setMode('screen'); hint(matchMedia('(pointer:coarse)').matches ? 'Tap a small CD. Drag the big one.' : 'Click a small CD. Drag the big one to spin it.'); setTimeout(() => hint(''), 7000); desk.reset(); desk.show('lid', true); openTable() }
@@ -233,7 +235,7 @@ const eye = V(), wq = new THREE.Quaternion(), still = matchMedia('(prefers-reduc
 function tick(ms, f) {
   clock.update(ms); const dt = Math.min(clock.getDelta(), .05) || .016; if (!desk) return
   if (A.mode === 'gate') A.yaw = A.yawTo = still ? -.35 : -.3 + Math.sin(ms / 4200) * .35
-  if (A.mode === 'screen') { const y = desk.panel ? .22 : desk.on === 'reel' ? .065 : /^w:/.test(desk.on) ? .035 : .02, up = (y * A.size / SIZE.start - orbit.target.y) * Math.min(1, dt * 4); orbit.target.y += up; cam.position.y += up; orbit.update() }
+  if (A.mode === 'screen') { const y = desk.panel ? .22 : desk.on === 'reel' ? .065 : /^w:/.test(desk.on) ? 0 : -.01, up = (y * A.size / SIZE.start - orbit.target.y) * Math.min(1, dt * 4); orbit.target.y += up; cam.position.y += up; orbit.update() }
   if (A.mode === 'gate' && !still && (A.showAt -= dt) < 0) { A.showAt = 7.5; const c = desk.data.cats, n = A.show = (A.show + 1) % (c.length + 1); desk.show(n ? desk.world(c[n - 1]) : 'home') } // the start screen shows what is inside
   if (A.mode === 'cam' && gyro) cam.quaternion.slerp(turnQ, 1 - Math.exp(-18 * dt))
   if (f && A.session && ref) xrFrame(f, dt)
