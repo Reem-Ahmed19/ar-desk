@@ -44,6 +44,7 @@ AR needs https, so test AR itself on the live site.
 | `index.html` | The start screen |
 | `public/words.js` | Everything the logo character says. Change any words here. |
 | `src/config.js` | Links, desk size, where the shared files live |
+| `src/settings.js` | What you change on the dashboard page **AR desk**: texts, light, size, buttons, worlds, character |
 | `src/app.js` | Headset, Android, iPhone and screen modes; placing, tapping, resizing |
 | `src/stage.js` | The giant CD, the hole, and the lamp's effect on the real room |
 | `src/desk.js` | The desk: computer, keyboard, CDs, lamp, speaker, and the lift that swaps the worlds |
@@ -55,7 +56,7 @@ AR needs https, so test AR itself on the live site.
 
 ## Content
 
-Categories, projects and the profile come from Supabase, so everything edited in the dashboard shows here too.
+Categories, projects and the profile come from Supabase, so everything edited in the dashboard shows here too. The dashboard page **AR desk** changes the texts, the light, the size, the buttons and what the character says; it is saved in Supabase storage as `media/settings/ar-desk.json`.
 
 The Milany font, the project pictures and the character's body are loaded from the portfolio, so there is only one copy of each. The portfolio's `.htaccess` allows that.
 
