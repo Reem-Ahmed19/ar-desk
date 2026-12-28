@@ -5,7 +5,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { shared } from './config.js'
 import { PINK, INK, WHITE, DARK, FONT, V, at, clamp, rand, pick, smooth, Shape, solid, ink, getBase, canvas, label, rr, sfx } from './kit.js'
 
-const MARK = 'M75.209 45.0423C69.4462 45.0825 63.3279 45.0938 57.2779 45.076C50.6228 45.0565 45.1854 50.416 45.1589 57.0711L45 96.9295L69.1577 96.8747C72.4692 96.8595 82.2972 96.1432 84.5215 98.25C85.6 99.2848 86.2165 100.71 86.2312 102.205C86.2692 105.299 81.5 110 76.5 113L67.4314 117.462C53.6986 124.22 45 138.195 45 153.5C45 153.5 45.0022 175.082 45 185.05H65.2485C68.1419 185.011 72.0754 185.003 75.4497 185.001C77.2551 185 78.9902 184.302 80.2934 183.053L90.153 173.601L112.979 150.727C114.82 148.881 121.423 141.974 123.027 140.856C123.987 140.18 125.163 139.884 126.329 140.024C127.485 140.172 128.52 140.812 129.171 141.779C130.72 144.036 130.202 155.452 130.201 158.836L130.236 185.06L136.71 185.033L182 185L181.907 168.983C181.902 163.873 182.244 157.143 180.942 152.359C179.744 148.083 177.444 144.196 174.277 141.086C167.549 134.367 159.628 133.357 150.588 133.638C147.471 133.735 140.29 134.303 137.939 132.314C133.628 128.668 139.768 123.913 142.368 121.317L162.117 101.618C173.092 90.6795 185.822 81.4517 180.879 63.6592C177.922 53.0167 168.047 45.4745 157.007 45.1415C146.934 44.994 136.817 45.114 126.734 45.0995L75.209 45.0423Z'
+export const MARK = 'M75.209 45.0423C69.4462 45.0825 63.3279 45.0938 57.2779 45.076C50.6228 45.0565 45.1854 50.416 45.1589 57.0711L45 96.9295L69.1577 96.8747C72.4692 96.8595 82.2972 96.1432 84.5215 98.25C85.6 99.2848 86.2165 100.71 86.2312 102.205C86.2692 105.299 81.5 110 76.5 113L67.4314 117.462C53.6986 124.22 45 138.195 45 153.5C45 153.5 45.0022 175.082 45 185.05H65.2485C68.1419 185.011 72.0754 185.003 75.4497 185.001C77.2551 185 78.9902 184.302 80.2934 183.053L90.153 173.601L112.979 150.727C114.82 148.881 121.423 141.974 123.027 140.856C123.987 140.18 125.163 139.884 126.329 140.024C127.485 140.172 128.52 140.812 129.171 141.779C130.72 144.036 130.202 155.452 130.201 158.836L130.236 185.06L136.71 185.033L182 185L181.907 168.983C181.902 163.873 182.244 157.143 180.942 152.359C179.744 148.083 177.444 144.196 174.277 141.086C167.549 134.367 159.628 133.357 150.588 133.638C147.471 133.735 140.29 134.303 137.939 132.314C133.628 128.668 139.768 123.913 142.368 121.317L162.117 101.618C173.092 90.6795 185.822 81.4517 180.879 63.6592C177.922 53.0167 168.047 45.4745 157.007 45.1415C146.934 44.994 136.817 45.114 126.734 45.0995L75.209 45.0423Z'
 
 // the sculpted body from the VR room; if it can't load, the flat logo is pushed out into 3D
 export async function body() {
@@ -66,8 +66,8 @@ export class Buddy {
     this.hat.position.set(.06, .24, 0); this.hat.rotation.z = -.2; this.head.add(this.hat)
     const [c, x] = canvas(900, 420); this.bg = x
     this.bub = label(c, 1.5, .7, { depthTest: false, depthWrite: false }); this.bub.renderOrder = 900; this.bub.visible = false
-    world.root.add(this.root, this.bub)
-    Object.assign(this, { pos: V(-2.75, -.5, -2.6), home: V(-2.75, -.5, -2.6), yaw: 0, sq: 1, sqv: 0, wob: new THREE.Vector2(), wobv: new THREE.Vector2(), look: new THREE.Vector2(), blink: 2, happy: 0, queue: [], jump: null, spin: 0, bk: 0, bt: 0, next: 5, last: V(), t: 0 })
+    world.turn.add(this.root, this.bub)
+    Object.assign(this, { pos: V(-2.5, 0, -.3), home: V(-2.5, 0, -.3), size: 1.08, sizeTo: 1.08, path: null, ride: null, onStep: null, yaw: 0, sq: 1, sqv: 0, wob: new THREE.Vector2(), wobv: new THREE.Vector2(), look: new THREE.Vector2(), blink: 2, happy: 0, queue: [], jump: null, spin: 0, bk: 0, bt: 0, next: 5, last: V(), t: 0 })
   }
   say(list) {
     if (!list) return
@@ -92,24 +92,32 @@ export class Buddy {
   }
   hop(to, o = {}) { this.queue.push({ to: to.clone(), h: .8, d: .55, flip: 0, ...o }) }
   poke() { this.sqv -= 3; this.happy = 1.8; sfx.boing(); this.queue.length < 2 && this.hop(this.pos, { h: 1.1, d: .6, flip: 1 }); this.say(this.words.tap) }
+  walk(points, speed = 3, then) { this.queue.length = 0; this.jump = null; this.spin = 0; this.ride = null; this.path = { list: points.map((p) => p.clone()), speed, then } }
+  stop() { this.path = this.ride = this.jump = null; this.queue.length = 0; this.spin = 0 }
   goHome() { if (this.pos.distanceTo(this.home) > .3) this.hop(this.home, { h: 1.2 }) }
   update(dt, cam) { // cam: where the visitor's eyes are, in desk units
     this.t += dt; const t = this.t, p = this.pos; this.last.copy(p)
-    if (this.jump) {
+    let step = 0, to = null
+    if (this.ride) { this.ride(p) } else if (this.path) {
+      const w = this.path, a = w.list[0], d = V().subVectors(a, p), l = d.length(), m = w.speed * dt; step = 1
+      if (l <= m) { p.copy(a); w.list.shift(); if (!w.list.length) { this.path = null; w.then?.() } } else { p.addScaledVector(d, m / l); to = Math.atan2(d.x, d.z) }
+      this.onStep?.(p)
+    } else if (this.jump) {
       const j = this.jump; j.t += dt; const k = clamp(j.t / j.d, 0, 1)
       p.lerpVectors(j.from, j.to, k); p.y += 4 * j.h * k * (1 - k); this.spin = j.flip * Math.PI * 2 * smooth(k)
       if (k >= 1) { this.jump = null; this.spin = 0; this.sqv -= 9; sfx.noise(.05, 700, .1); j.then?.() }
     } else if (this.queue.length) {
       const j = this.queue.shift(); this.jump = { ...j, t: -.09, from: p.clone() }; this.sqv += 8; sfx.hop()
-    } else if ((this.next -= dt) < 0) { this.next = rand(6, 12); if (Math.random() < .5) this.hop(p, { h: .35, d: .34 }) }
+    } else if (!this.calm && (this.next -= dt) < 0) { this.next = rand(6, 12); if (Math.random() < .5) this.hop(p, { h: .35, d: .34 }) }
     const dx = cam.x - p.x, dz = cam.z - p.z, far = Math.hypot(dx, dz)
-    const want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw))
-    this.yaw += turn * Math.min(1, dt * 2.6)
+    const want = to ?? Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw))
+    this.yaw += turn * Math.min(1, dt * (step ? 12 : 2.6))
+    this.u.uP.value += dt * 13; this.u.uA.value += (step * .9 - this.u.uA.value) * Math.min(1, dt * 12)
     this.sqv += (((this.jump && this.jump.t < 0 ? .7 : 1) - this.sq) * 260 - this.sqv * 14) * dt; this.sq = clamp(this.sq + this.sqv * dt, .6, 1.36)
     const vx = clamp((p.x - this.last.x) / dt, -6, 6), vz = clamp((p.z - this.last.z) / dt, -6, 6), cs = Math.cos(this.yaw), sn = Math.sin(this.yaw)
     this.wobv.x += (-(vx * cs - vz * sn) * 5 - this.wob.x * 120 - this.wobv.x * 7) * dt; this.wobv.y += (-(vx * sn + vz * cs) * 5 - this.wob.y * 120 - this.wobv.y * 7) * dt
     this.wob.addScaledVector(this.wobv, dt); this.wob.x = clamp(this.wob.x, -.4, .4); this.wob.y = clamp(this.wob.y, -.4, .4)
-    const bend = this.wob.x + (this.W.musicOn ? Math.sin(t * 6) * .06 : 0), s = this.sq + Math.sin(t * 1.7) * .01, size = 1.2
+    const bend = this.wob.x + (this.W.musicOn ? Math.sin(t * 6) * .06 : 0), s = this.sq + Math.sin(t * 1.7) * .01, size = this.size += (this.sizeTo - this.size) * Math.min(1, dt * 6)
     this.u.uS.value = s; this.u.uB.value.set(bend, this.wob.y)
     this.root.position.copy(p); this.root.rotation.y = this.yaw; this.root.scale.setScalar(size)
     this.body.rotation.x = this.spin; this.body.position.set(0, this.spin ? .5 * (1 - Math.cos(this.spin)) : 0, this.spin ? -.5 * Math.sin(this.spin) : 0)
