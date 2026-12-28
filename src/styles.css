@@ -31,12 +31,12 @@ header>*{pointer-events:auto}
 html[data-mode=screen] .mark{color:var(--ink)}
 header .key{margin-left:auto}
 html:not([data-mode=gate]) #out,html[data-mode=gate] #exit{display:none}
-#hint{position:absolute;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));translate:-50% 20px;opacity:0;width:max-content;max-width:calc(100vw - 36px);padding:12px 20px;border-radius:16px;background:var(--white);color:var(--ink);font-weight:600;text-align:center;line-height:1.35;box-shadow:0 5px 0 var(--white-side),0 0 0 2.5px var(--ink),0 5px 0 2.5px var(--ink);transition:opacity .2s,translate .3s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
+#hint{position:absolute;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 78px));translate:-50% -20px;opacity:0;width:max-content;max-width:calc(100vw - 36px);padding:12px 20px;border-radius:16px;background:var(--white);color:var(--ink);font-weight:600;text-align:center;line-height:1.35;box-shadow:0 5px 0 var(--white-side),0 0 0 2.5px var(--ink),0 5px 0 2.5px var(--ink);transition:opacity .2s,translate .3s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
 #hint.on{opacity:1;translate:-50% 0}
 #gate{position:absolute;inset:0;display:grid;align-items:center;padding:90px clamp(20px,6vw,96px) 40px;grid-template-columns:minmax(0,620px);overflow:auto}
 html:not([data-mode=gate]) #gate{display:none}
 .eyebrow{color:var(--pink);font-weight:600;font-size:15px}
-h1{font:400 clamp(50px,min(7.6vw,16vh),132px)/.88 Milany,"Bowlby One",sans-serif;margin:12px 0 22px;letter-spacing:.005em;text-transform:uppercase}
+h1{font:400 clamp(50px,min(7vw,14.5vh),132px)/.88 Milany,"Bowlby One",sans-serif;margin:12px 0 22px;letter-spacing:.005em;text-transform:uppercase}
 h1 span{display:block}h1 .p{color:var(--pink)}
 .lede{max-width:min(33em,41vw);color:#cfc5c4;font-size:17px}
 .acts{display:flex;flex-wrap:wrap;gap:14px 16px;margin-top:30px}
