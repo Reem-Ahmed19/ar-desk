@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="gate">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -36,6 +36,10 @@
   </div></section>
   <p id="hint" role="status"></p>
 </div>
+<script>
+  // no 3D in this browser: say so instead of showing an empty page
+  if (!document.createElement('canvas').getContext('webgl2')) document.getElementById('note').textContent = "This browser can't show 3D. Open desk.reemahmed47.com in Chrome or Safari on your phone, or in your Quest."
+</script>
 <script type="module" src="/src/app.js"></script>
 </body>
 </html>
